@@ -22,16 +22,13 @@ LAUNCHER_APP="$TARGET_DIR/Launch Thunderbird.app"
 
 echo "Setting up portable Thunderbird in: $TARGET_DIR"
 
-# 1. Copy Thunderbird.app if not already present in the target folder
+# 1. Copy Thunderbird into the target folder, installing it first if missing
 if [[ ! -d "$APP_DEST" ]]; then
-  if [[ -d "/Applications/Thunderbird.app" ]]; then
-    echo "Copying Thunderbird.app from /Applications..."
-    cp -R "/Applications/Thunderbird.app" "$APP_DEST"
-  else
-    echo "Error: /Applications/Thunderbird.app not found."
-    echo "Install Thunderbird or copy Thunderbird.app into: $TARGET_DIR"
-    exit 1
+  if [[ ! -d "/Applications/Thunderbird.app" ]]; then
+    "$SCRIPT_DIR/install_thunderbird.zsh"
   fi
+  echo "Copying Thunderbird.app from /Applications..."
+  cp -R "/Applications/Thunderbird.app" "$APP_DEST"
 else
   echo "Thunderbird.app already exists in target folder."
 fi

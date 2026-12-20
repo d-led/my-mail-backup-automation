@@ -7,7 +7,9 @@ double-clickable launchers and incremental backups, on macOS and Windows.
 
 - macOS (`osascript`, `xattr`, `/usr/bin/python3`) or Windows (PowerShell 5.1+)
 - Thunderbird installed (`/Applications/Thunderbird.app` on macOS,
-  `C:\Program Files\Mozilla Thunderbird` on Windows)
+  `C:\Program Files\Mozilla Thunderbird` on Windows) — setup installs it when
+  missing (Homebrew cask or the official download on macOS; Chocolatey or the
+  official installer on Windows)
 - An external drive or folder for the bundle, e.g. `/Volumes/MySSD/ThunderbirdPortable`
 
 ## Quick start
@@ -40,6 +42,9 @@ accounts, builds the backup app and adds the launcher shortcut. Then open
 ## Scripts
 
 - `full-setup.zsh` / `full-setup.ps1` — run the four setup scripts below in order
+- `install_thunderbird.zsh` / `install_thunderbird.ps1` — install Thunderbird
+  when missing (Homebrew cask or official download from thunderbird.net;
+  Chocolatey or official installer on Windows); called by setup
 - `setup_portable_thunderbird.*` — copy Thunderbird, create `Profile/` with
   `user.js`, build `Launch Thunderbird` (snapshots, path stripping, duplicate-launch guard)
 - `seed_accounts.py` — write `Profile/prefs.js` from `MAIL_BACKUP_SEED`

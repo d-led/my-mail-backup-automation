@@ -17,6 +17,12 @@ function Write-TextFile([string]$Path, [string]$Content) {
     [System.IO.File]::WriteAllText($Path, $Content, (New-Object System.Text.UTF8Encoding($false)))
 }
 
+function Find-ThunderbirdInstall {
+    @('C:\Program Files\Mozilla Thunderbird', 'C:\Program Files (x86)\Mozilla Thunderbird') |
+        Where-Object { [System.IO.File]::Exists([System.IO.Path]::Combine($_, 'thunderbird.exe')) } |
+        Select-Object -First 1
+}
+
 if (-not $TargetDir) {
     if ($env:MAIL_BACKUP_DIR) {
         $TargetDir = $env:MAIL_BACKUP_DIR
@@ -35,17 +41,18 @@ $LauncherPs1 = Join-Path $TargetDir 'launcher.ps1'
 
 Write-Output "Setting up portable Thunderbird in: $TargetDir"
 
-# 1. Copy Thunderbird into the target folder if not already present
+# 1. Copy Thunderbird into the target folder, installing it first if missing
 if (-not (Test-Path -LiteralPath $AppDest)) {
-    $install = @('C:\Program Files\Mozilla Thunderbird', 'C:\Program Files (x86)\Mozilla Thunderbird') |
-        Where-Object { [System.IO.File]::Exists([System.IO.Path]::Combine($_, 'thunderbird.exe')) } |
-        Select-Object -First 1
-    if ($install) {
-        Write-Output "Copying Thunderbird from $install..."
-        Copy-Item -LiteralPath $install -Destination $AppDest -Recurse
-    } else {
-        throw "Thunderbird installation not found in Program Files. Copy Thunderbird into: $AppDest and re-run."
+    $install = Find-ThunderbirdInstall
+    if (-not $install) {
+        & (Join-Path $PSScriptRoot 'install_thunderbird.ps1')
+        $install = Find-ThunderbirdInstall
     }
+    if (-not $install) {
+        throw "Thunderbird installation not found. Install Thunderbird and re-run."
+    }
+    Write-Output "Copying Thunderbird from $install..."
+    Copy-Item -LiteralPath $install -Destination $AppDest -Recurse
 } else {
     Write-Output 'Thunderbird already exists in target folder.'
 }
