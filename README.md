@@ -1,16 +1,17 @@
-# Portable Thunderbird — setup & backup
+# Mail backup — portable Thunderbird setup
 
-A self-contained, portable Thunderbird setup on an external drive, with
+A self-contained mail backup: portable Thunderbird on an external drive, with
 double-clickable launchers and incremental backups, on macOS and Windows.
 
 ## Requirements
 
 - macOS (`osascript`, `xattr`, `/usr/bin/python3`) or Windows (PowerShell 5.1+)
-- Thunderbird installed (`/Applications/Thunderbird.app` on macOS,
-  `C:\Program Files\Mozilla Thunderbird` on Windows) — setup installs it when
-  missing (Homebrew cask or the official download on macOS; Chocolatey or the
-  official installer on Windows)
 - An external drive or folder for the bundle, e.g. `/Volumes/MySSD/ThunderbirdPortable`
+
+Thunderbird is used from `/Applications/Thunderbird.app` on macOS and from
+`C:\Program Files\Mozilla Thunderbird` (or `C:\Program Files (x86)\Mozilla
+Thunderbird`) on Windows. Setup installs it when missing: Homebrew cask or the
+official download on macOS, Chocolatey or the official installer on Windows.
 
 ## Quick start
 
@@ -36,7 +37,8 @@ powershell -File scripts\full-setup.ps1
 ```
 
 `full-setup` runs the sub-scripts in order: creates the bundle, seeds the
-accounts, builds the backup app and adds the launcher shortcut. Then open
+accounts (when `MAIL_BACKUP_SEED` is set and `Profile/prefs.js` does not exist
+yet), builds the backup app and adds the launcher shortcut. Then open
 `Launch Thunderbird` and complete the OAuth sign-in prompts.
 
 ## Scripts
@@ -45,8 +47,10 @@ accounts, builds the backup app and adds the launcher shortcut. Then open
 - `install_thunderbird.zsh` / `install_thunderbird.ps1` — install Thunderbird
   when missing (Homebrew cask or official download from thunderbird.net;
   Chocolatey or official installer on Windows); called by setup
-- `setup_portable_thunderbird.*` — copy Thunderbird, create `Profile/` with
-  `user.js`, build `Launch Thunderbird` (snapshots, path stripping, duplicate-launch guard)
+- `setup_portable_thunderbird.*` — copy Thunderbird (installing it first if
+  missing), create `Profile/` with `user.js`, build `Launch Thunderbird`
+  (snapshots, path stripping, focuses an already-running instance), copy the
+  helper scripts below into the bundle
 - `seed_accounts.py` — write `Profile/prefs.js` from `MAIL_BACKUP_SEED`
   (`full-setup` skips it when `prefs.js` already exists)
 - `create_backup_app.*` — build `Backup Thunderbird` (folder picker + additive copy)
@@ -116,10 +120,10 @@ and `add_shortcut.ps1` in order.
 
 Differences from macOS:
 
-- Thunderbird is copied from `C:\Program Files\Mozilla Thunderbird` into
-  `Thunderbird\`; the launcher is `Launch Thunderbird.cmd` plus `launcher.ps1`
-  instead of an `.app` bundle, with the same snapshots, path stripping and
-  duplicate-instance guard.
+- Thunderbird is copied from `C:\Program Files\Mozilla Thunderbird` (or the
+  x86 folder) into `Thunderbird\`; the launcher is `Launch Thunderbird.cmd`
+  plus `launcher.ps1` instead of an `.app` bundle, with the same snapshots,
+  path stripping and focus-if-running behaviour.
 - Backups use `robocopy /E` into `<chosen folder>\<BundleName>_Backup` from
   `Backup Thunderbird.cmd` / `Backup Thunderbird.lnk`; robocopy runs without
   `/MIR` or `/PURGE`, so the backup never deletes.
@@ -140,9 +144,10 @@ scripts/setup_portable_thunderbird.zsh "/Volumes/MySSD/ThunderbirdPortable"
 
 Side by side in the chosen folder:
 
-- `Thunderbird.app` — copied from `/Applications`
+- `Thunderbird.app` — copied from `/Applications` (installed first if missing)
 - `Profile/` — pre-seeded `user.js` (Maildir storage, private OAuth windows, no default-client prompt)
 - `Launch Thunderbird.app` — double-clickable launcher
+- `repair_paths.py`, `move_backup.py`, `rsync-mailbox.sh`, `README.txt` — helper scripts and guide that run without the repo
 
 The launcher resolves paths relative to its own location; renaming the drive or
 moving the folder needs no edits. On launch it:
@@ -206,6 +211,12 @@ scripts/rsync-mailbox.sh "/Volumes/MySSD/ThunderbirdPortable" "/Volumes/BackupDr
 Incremental copy of the whole bundle without the folder picker. Files removed
 from the source stay in the backup; both backups refuse to run while
 Thunderbird is open against that profile.
+
+Run from inside the bundle, the source defaults to the bundle:
+
+```zsh
+/Volumes/MySSD/ThunderbirdPortable/rsync-mailbox.sh "/Volumes/BackupDrive/ThunderbirdPortable_Backup"
+```
 
 ## Repair paths after moving the drive
 
