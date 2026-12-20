@@ -109,7 +109,9 @@ def main():
     if destination.exists() and any(destination.iterdir()):
         raise SystemExit(f"Error: destination is not empty: {destination}")
 
-    if os.name == "posix" and subprocess.run(["pgrep", "-f", str(source_profile)], capture_output=True).returncode == 0:
+    if os.name == "posix" and subprocess.run(
+        ["pgrep", "-f", f"thunderbird -profile {source_profile}"], capture_output=True
+    ).returncode == 0:
         raise SystemExit("Error: Thunderbird is running against this profile. Quit Thunderbird first.")
 
     needed = tree_size(source)

@@ -38,7 +38,7 @@ if [[ ! -d "$SOURCE_PROFILE" ]] || [[ -z "$(ls -A "$SOURCE_PROFILE" 2>/dev/null)
 fi
 
 # 2. Abort if Thunderbird is currently running against this profile
-if pgrep -f "$SOURCE_PROFILE" >/dev/null 2>&1; then
+if pgrep -f "thunderbird -profile $SOURCE_PROFILE" >/dev/null 2>&1; then
   echo "Error: Portable Thunderbird is currently open."
   echo "Please quit Thunderbird (Cmd + Q) before backing up to avoid SQLite database corruption."
   exit 1

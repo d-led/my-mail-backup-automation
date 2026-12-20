@@ -254,6 +254,15 @@ the paths in the copied `prefs.js`, and repoints the `~/Applications` link and
 the Dock entry at the new location. Then set `MAIL_BACKUP_DIR` to the new path,
 open `Launch Thunderbird`, and delete the old bundle when satisfied.
 
+## Spotlight indexing
+
+A mail archive does not need Spotlight; the index costs space and rebuilds on
+exFAT/HDD. Turn indexing off for the drive's volume:
+
+```zsh
+sudo mdutil -i off /Volumes/MySSD
+```
+
 ## Moving between Macs
 
 Thunderbird can cache absolute paths in `Profile/prefs.js`

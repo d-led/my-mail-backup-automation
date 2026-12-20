@@ -38,5 +38,9 @@ BACKUP REFUSED / "THUNDERBIRD IS STILL OPEN"
 ACCOUNT SETTINGS LOST
   Rolling copies of prefs.js and credentials: Profile_Config_Backups/ (last 5).
 
+SPOTLIGHT / INDEX ERRORS
+  The archive does not need Spotlight. Turn it off for the volume:
+    sudo mdutil -i off /Volumes/<volume name>
+
 REBUILD FROM SCRATCH
   Repo: scripts/full-setup.zsh (macOS) or scripts/full-setup.ps1 (Windows).

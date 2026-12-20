@@ -43,7 +43,7 @@ if [[ ! -d "$SOURCE_PROFILE" ]] || [[ -z "$(ls -A "$SOURCE_PROFILE" 2>/dev/null)
 fi
 
 # 2. Abort if Thunderbird is currently running against this profile
-if pgrep -f "$SOURCE_PROFILE" >/dev/null 2>&1; then
+if pgrep -f "thunderbird -profile $SOURCE_PROFILE" >/dev/null 2>&1; then
   osascript -e 'display alert "Thunderbird Is Still Open" message "Please quit Thunderbird (Cmd + Q) before running a backup so your mail databases are not copied mid-write." as warning'
   exit 1
 fi

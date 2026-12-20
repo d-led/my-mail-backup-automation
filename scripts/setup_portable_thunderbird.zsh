@@ -76,7 +76,7 @@ fi
 mkdir -p "$PROFILE_PATH"
 
 # Bring the running instance to front instead of starting a second one
-if pgrep -f "$PROFILE_PATH" >/dev/null 2>&1; then
+if pgrep -f "thunderbird -profile $PROFILE_PATH" >/dev/null 2>&1; then
   open -a "$BASE_DIR/Thunderbird.app"
   exit 0
 fi
