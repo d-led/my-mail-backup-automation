@@ -33,46 +33,43 @@ ACCOUNTS = [
 # Provider server templates (IMAP + SMTP with OAuth2 = authMethod 10)
 PROVIDERS = {
     "gmail": {
-        "imap_host": "https://gmail.com",
+        "imap_host": "imap.gmail.com",
         "imap_port": 993,
-        "smtp_host": "https://gmail.com",
+        "smtp_host": "smtp.gmail.com",
         "smtp_port": 465,
         "smtp_socket": 3,   # 3 = SSL/TLS
         "auth": 10,         # 10 = OAuth2
-        "folder_dir": "https://gmail.com",
         "sent_folder": "[Gmail]/Sent Mail",
         "drafts_folder": "[Gmail]/Drafts",
         "trash_folder": "[Gmail]/Trash",
         "archive_folder": "[Gmail]/All Mail",
-        "move_on_delete": 1,
+        "delete_model": 1,  # 1 = move to trash, 0 = mark deleted, 2 = remove immediately
     },
     "hotmail": {
-        "imap_host": "https://office365.com",
+        "imap_host": "outlook.office365.com",
         "imap_port": 993,
-        "smtp_host": "https://office365.com",
+        "smtp_host": "smtp-mail.outlook.com",
         "smtp_port": 587,
         "smtp_socket": 2,   # 2 = STARTTLS
         "auth": 10,         # 10 = OAuth2
-        "folder_dir": "https://office365.com",
         "sent_folder": "Sent",
         "drafts_folder": "Drafts",
         "trash_folder": "Deleted",
         "archive_folder": "Archive",
-        "move_on_delete": 1,
+        "delete_model": 1,
     },
     "yahoo": {
-        "imap_host": "https://yahoo.com",
+        "imap_host": "imap.mail.yahoo.com",
         "imap_port": 993,
-        "smtp_host": "https://yahoo.com",
+        "smtp_host": "smtp.mail.yahoo.com",
         "smtp_port": 465,
         "smtp_socket": 3,   # 3 = SSL/TLS
         "auth": 10,         # 10 = OAuth2
-        "folder_dir": "https://yahoo.com",
         "sent_folder": "Sent",
         "drafts_folder": "Draft",
         "trash_folder": "Trash",
         "archive_folder": "Archive",
-        "move_on_delete": 1,
+        "delete_model": 1,
     },
 }
 
@@ -184,7 +181,7 @@ def build_prefs(profile_dir: pathlib.Path, accounts):
         smtp_id = f"smtp{idx}"
 
         # Create distinct folder name per account under ImapMail
-        folder_name = f"{p['folder_dir']}-{idx}" if idx > 1 else p["folder_dir"]
+        folder_name = f"{p['imap_host']}-{idx}" if idx > 1 else p["imap_host"]
         (imap_root / folder_name).mkdir(parents=True, exist_ok=True)
 
         encoded_email = email.replace("@", "%40")
@@ -204,8 +201,11 @@ def build_prefs(profile_dir: pathlib.Path, accounts):
             f'user_pref("mail.server.{srv_id}.offline_download", true);',
             f'user_pref("mail.server.{srv_id}.autosync_offline_stores", true);',
             f'user_pref("mail.server.{srv_id}.max_cached_connections", 3);',
-            f'user_pref("mail.server.{srv_id}.delete_model", {p["move_on_delete"]});',
+            f'user_pref("mail.server.{srv_id}.delete_model", {p["delete_model"]});',
             f'user_pref("mail.server.{srv_id}.trash_folder_name", "{p["trash_folder"]}");',
+            # Nothing is expunged or emptied on exit, and sync never deletes on the server
+            f'user_pref("mail.server.{srv_id}.cleanup_inbox_on_exit", false);',
+            f'user_pref("mail.server.{srv_id}.empty_trash_on_exit", false);',
         ])
 
         # Outgoing SMTP server

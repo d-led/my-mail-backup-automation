@@ -22,6 +22,7 @@ scripts/seed_accounts.py
 scripts/create_backup_app.zsh
 scripts/rsync-mailbox.sh "/Volumes/BackupDrive/ThunderbirdPortable_Backup"
 scripts/repair_paths.py
+scripts/add_dock_shortcut.zsh
 ```
 
 `seed_accounts.py` and `repair_paths.py` use `$MAIL_BACKUP_DIR/Profile` when
@@ -88,6 +89,16 @@ SMTP, identities and Sent/Drafts/Archive mappings for Gmail, Hotmail/Outlook
 and Yahoo. It overwrites `prefs.js`, so run it before the first launch, then
 open `Launch Thunderbird.app` and complete the OAuth sign-in prompts.
 
+Server hosts and ports match Thunderbird's provider autoconfig:
+`imap.gmail.com`/`smtp.gmail.com` (993/465, SSL),
+`outlook.office365.com`/`smtp-mail.outlook.com` (993/587, SSL/STARTTLS),
+`imap.mail.yahoo.com`/`smtp.mail.yahoo.com` (993/465, SSL).
+
+Backups never delete anything locally: rsync runs without `--delete`, so mail
+that a provider removes from the server stays in the profile copy on the backup
+drive. The seed sets `delete_model` to 1 (move to trash) and turns off
+expunge-inbox-on-exit and empty-trash-on-exit.
+
 ## 3. Add the backup app
 
 ```zsh
@@ -95,10 +106,20 @@ scripts/create_backup_app.zsh "/Volumes/MySSD/ThunderbirdPortable"
 ```
 
 Adds `Backup Thunderbird.app` to the bundle. Double-clicking it opens a
-Finder folder picker and mirrors the whole bundle into `<chosen folder>/<BundleName>_Backup`.
-Removed or changed files go to `<BundleName>_Deleted_Or_Changed/<timestamp>/`.
-Locks and caches (`cache2`, `startupCache`, `shader-cache`, `crashes`,
+Finder folder picker and copies the whole bundle incrementally into
+`<chosen folder>/<BundleName>_Backup`. Nothing in the backup is deleted: mail
+removed from the source (for example deleted on the server) stays in the
+backup. Locks and caches (`cache2`, `startupCache`, `shader-cache`, `crashes`,
 `minidumps`, lock files) are excluded.
+
+## Dock shortcut
+
+```zsh
+scripts/add_dock_shortcut.zsh "/Volumes/MySSD/ThunderbirdPortable"
+```
+
+Adds `Launch Thunderbird.app` to the Dock; does nothing if it is already
+listed. Restart the Dock (`killall Dock`) to show it.
 
 ## Backup from the terminal
 
@@ -106,8 +127,9 @@ Locks and caches (`cache2`, `startupCache`, `shader-cache`, `crashes`,
 scripts/rsync-mailbox.sh "/Volumes/MySSD/ThunderbirdPortable" "/Volumes/BackupDrive/ThunderbirdPortable_Backup"
 ```
 
-Incremental mirror of the whole bundle without the folder picker. Both backups
-refuse to run while Thunderbird is open against that profile.
+Incremental copy of the whole bundle without the folder picker. Files removed
+from the source stay in the backup; both backups refuse to run while
+Thunderbird is open against that profile.
 
 ## Repair paths after moving the drive
 

@@ -154,8 +154,9 @@ if [[ -f "$APP_DEST/Contents/Resources/thunderbird.icns" ]]; then
   cp "$APP_DEST/Contents/Resources/thunderbird.icns" "$LAUNCHER_APP/Contents/Resources/thunderbird.icns"
 fi
 
-# Strip quarantine attributes from the generated launcher
-xattr -dr com.apple.quarantine "$LAUNCHER_APP" 2>/dev/null || true
+# Strip quarantine attributes from the copied app and the generated launcher
+/usr/bin/xattr -dr com.apple.quarantine "$APP_DEST" 2>/dev/null || true
+/usr/bin/xattr -dr com.apple.quarantine "$LAUNCHER_APP" 2>/dev/null || true
 
 echo ""
 echo "Done! Your self-healing portable setup is ready at:"

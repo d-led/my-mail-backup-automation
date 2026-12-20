@@ -25,7 +25,6 @@ fi
 SOURCE_BUNDLE="$(cd "$1" && pwd)"
 SOURCE_PROFILE="$SOURCE_BUNDLE/Profile"
 DEST_MIRROR="$2"
-DEST_DELETED="${2}_Deleted_Or_Changed/$(date +"%Y%m%d_%H%M%S")"
 
 # 1. Verify the portable bundle has both a Profile and the Launcher/App
 if [[ ! -d "$SOURCE_PROFILE" ]] || [[ -z "$(ls -A "$SOURCE_PROFILE" 2>/dev/null)" ]]; then
@@ -48,12 +47,10 @@ echo "  Source:      $SOURCE_BUNDLE"
 echo "  Destination: $DEST_MIRROR"
 echo ""
 
-# 4. Mirror the entire portable folder incrementally
-# --delete: keeps backup mirror identical, moving removed/changed files to --backup-dir
+# 4. Copy the portable folder incrementally without deleting anything in the backup
+# Mail removed from the source (e.g. deleted on the server) stays in the backup.
 # --exclude: skips transient locks and browser/shader caches inside Profile
 rsync -avh --progress \
-  --delete \
-  --backup --backup-dir="$DEST_DELETED" \
   --exclude="Profile/.parentlock" \
   --exclude="Profile/parent.lock" \
   --exclude="Profile/lock" \
@@ -64,15 +61,10 @@ rsync -avh --progress \
   --exclude="Profile/minidumps/" \
   "$SOURCE_BUNDLE/" "$DEST_MIRROR/"
 
-# Remove the Deleted_Or_Changed folder if nothing was deleted or overwritten
-rmdir "$DEST_DELETED" 2>/dev/null || true
-rmdir "${2}_Deleted_Or_Changed" 2>/dev/null || true
-
 # Strip any quarantine flags on the backed-up launcher & app so it runs smoothly on recovery
-xattr -dr com.apple.quarantine "$DEST_MIRROR/Launch Thunderbird.app" 2>/dev/null || true
-xattr -dr com.apple.quarantine "$DEST_MIRROR/Thunderbird.app" 2>/dev/null || true
+/usr/bin/xattr -dr com.apple.quarantine "$DEST_MIRROR/Launch Thunderbird.app" 2>/dev/null || true
+/usr/bin/xattr -dr com.apple.quarantine "$DEST_MIRROR/Thunderbird.app" 2>/dev/null || true
 
 echo ""
 echo "Full portable bundle backup complete!"
-echo "  Bootable/Runnable Mirror: $DEST_MIRROR"
-[[ -d "$DEST_DELETED" ]] && echo "  Deleted/changed files saved in: $DEST_DELETED"
+echo "  Runnable Mirror: $DEST_MIRROR"

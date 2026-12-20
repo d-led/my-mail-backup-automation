@@ -64,11 +64,10 @@ if [[ -z "$DEST_PARENT" ]]; then
   exit 0
 fi
 
-# Strip trailing slash and create a dedicated mirror subfolder
+# Strip trailing slash and create a dedicated backup subfolder
 DEST_PARENT="${DEST_PARENT%/}"
 BUNDLE_NAME="$(basename "$SOURCE_BUNDLE")"
 DEST_MIRROR="$DEST_PARENT/${BUNDLE_NAME}_Backup"
-DEST_DELETED="$DEST_PARENT/${BUNDLE_NAME}_Deleted_Or_Changed/$(date +"%Y%m%d_%H%M%S")"
 
 # Prevent backing up a folder into itself
 if [[ "$DEST_MIRROR" == "$SOURCE_BUNDLE"* ]]; then
@@ -80,10 +79,9 @@ mkdir -p "$DEST_MIRROR"
 
 osascript -e 'display notification "Syncing App, Launcher, Profile, and Maildir inboxes..." with title "Thunderbird Backup Started"'
 
-# 4. Run incremental rsync mirror
+# 4. Copy the bundle incrementally without deleting anything in the backup
+# Mail removed from the source (e.g. deleted on the server) stays in the backup.
 if ! rsync -a \
-  --delete \
-  --backup --backup-dir="$DEST_DELETED" \
   --exclude="Profile/.parentlock" \
   --exclude="Profile/parent.lock" \
   --exclude="Profile/lock" \
@@ -97,13 +95,9 @@ if ! rsync -a \
   exit 1
 fi
 
-# Clean up empty deleted-items folder if nothing changed
-rmdir "$DEST_DELETED" 2>/dev/null || true
-rmdir "$DEST_PARENT/${BUNDLE_NAME}_Deleted_Or_Changed" 2>/dev/null || true
-
 # Clear quarantine flags on the cloned apps
-xattr -dr com.apple.quarantine "$DEST_MIRROR/Launch Thunderbird.app" 2>/dev/null || true
-xattr -dr com.apple.quarantine "$DEST_MIRROR/Thunderbird.app" 2>/dev/null || true
+/usr/bin/xattr -dr com.apple.quarantine "$DEST_MIRROR/Launch Thunderbird.app" 2>/dev/null || true
+/usr/bin/xattr -dr com.apple.quarantine "$DEST_MIRROR/Thunderbird.app" 2>/dev/null || true
 
 osascript -e "display alert \"Backup Complete\" message \"Full runnable clone saved to:\n$DEST_MIRROR\""
 EOF
@@ -137,6 +131,6 @@ if [[ -f "$TB_APP/Contents/Resources/thunderbird.icns" ]]; then
   cp "$TB_APP/Contents/Resources/thunderbird.icns" "$BACKUP_APP/Contents/Resources/thunderbird.icns"
 fi
 
-xattr -dr com.apple.quarantine "$BACKUP_APP" 2>/dev/null || true
+/usr/bin/xattr -dr com.apple.quarantine "$BACKUP_APP" 2>/dev/null || true
 
 echo "Done! Double-click 'Backup Thunderbird' inside $TARGET_DIR anytime to clone your setup."
