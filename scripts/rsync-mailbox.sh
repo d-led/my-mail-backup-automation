@@ -39,7 +39,24 @@ if pgrep -f "$SOURCE_PROFILE" >/dev/null 2>&1; then
   exit 1
 fi
 
-# 3. Create destination mirror folder
+# 3. Create destination mirror folder and refuse overlapping source/destination
+DEST_PARENT="$(dirname "$2")"
+mkdir -p "$DEST_PARENT"
+DEST_MIRROR="$(cd "$DEST_PARENT" && pwd)/$(basename "$2")"
+
+case "$DEST_MIRROR/" in
+  "$SOURCE_BUNDLE"/*)
+    echo "Error: destination is inside the source bundle: $DEST_MIRROR"
+    exit 1
+    ;;
+esac
+case "$SOURCE_BUNDLE/" in
+  "$DEST_MIRROR"/*)
+    echo "Error: source bundle is inside the destination: $SOURCE_BUNDLE"
+    exit 1
+    ;;
+esac
+
 mkdir -p "$DEST_MIRROR"
 
 echo "Backing up entire portable Thunderbird bundle (App + Launcher + Profile + Inboxes)..."

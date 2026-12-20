@@ -69,8 +69,8 @@ DEST_PARENT="${DEST_PARENT%/}"
 BUNDLE_NAME="$(basename "$SOURCE_BUNDLE")"
 DEST_MIRROR="$DEST_PARENT/${BUNDLE_NAME}_Backup"
 
-# Prevent backing up a folder into itself
-if [[ "$DEST_MIRROR" == "$SOURCE_BUNDLE"* ]]; then
+# Prevent backing up into the source or around it
+if [[ "$DEST_MIRROR/" == "$SOURCE_BUNDLE/"* || "$SOURCE_BUNDLE/" == "$DEST_MIRROR/"* ]]; then
   osascript -e 'display alert "Invalid Destination" message "You cannot back up the portable folder into itself. Please choose a different drive or folder." as critical'
   exit 1
 fi

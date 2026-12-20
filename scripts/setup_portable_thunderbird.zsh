@@ -1,6 +1,8 @@
 #!/bin/zsh
 set -euo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+
 if [[ $# -lt 1 ]]; then
   if [[ -n "${MAIL_BACKUP_DIR:-}" ]]; then
     set -- "$MAIL_BACKUP_DIR"
@@ -26,8 +28,9 @@ if [[ ! -d "$APP_DEST" ]]; then
     echo "Copying Thunderbird.app from /Applications..."
     cp -R "/Applications/Thunderbird.app" "$APP_DEST"
   else
-    echo "Warning: /Applications/Thunderbird.app not found."
-    echo "Please copy Thunderbird.app manually into: $TARGET_DIR"
+    echo "Error: /Applications/Thunderbird.app not found."
+    echo "Install Thunderbird or copy Thunderbird.app into: $TARGET_DIR"
+    exit 1
   fi
 else
   echo "Thunderbird.app already exists in target folder."
@@ -158,6 +161,9 @@ fi
 /usr/bin/xattr -dr com.apple.quarantine "$APP_DEST" 2>/dev/null || true
 /usr/bin/xattr -dr com.apple.quarantine "$LAUNCHER_APP" 2>/dev/null || true
 
+# Copy the path-repair script into the bundle so it runs without the repo
+cp "$SCRIPT_DIR/repair_paths.py" "$TARGET_DIR/repair_paths.py"
+
 echo ""
 echo "Done! Your self-healing portable setup is ready at:"
 echo "  $TARGET_DIR"
@@ -166,3 +172,4 @@ echo "Folder layout created:"
 echo "  $TARGET_DIR/Launch Thunderbird.app"
 echo "  $TARGET_DIR/Thunderbird.app"
 echo "  $TARGET_DIR/Profile/"
+echo "  $TARGET_DIR/repair_paths.py"

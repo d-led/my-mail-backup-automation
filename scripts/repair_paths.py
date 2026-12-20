@@ -6,6 +6,9 @@ Profile based on its actual current location on disk.
 Usage:
   python3 repair_paths.py /Volumes/NewDriveName/ThunderbirdPortable/Profile
   MAIL_BACKUP_DIR=/Volumes/NewDriveName/ThunderbirdPortable python3 repair_paths.py
+
+A copy sits next to Profile/ inside the bundle; there it needs no argument:
+  python3 /Volumes/NewDriveName/ThunderbirdPortable/repair_paths.py
 """
 
 import os
@@ -16,12 +19,25 @@ import pathlib
 from datetime import datetime
 
 
+def normalize_path(path: str) -> str:
+    return path.replace("\\", "/").rstrip("/")
+
+
+def escape_pref_path(path: str) -> str:
+    return path.replace("\\", "\\\\").replace('"', '\\"')
+
+
+def unescape_pref_path(value: str) -> str:
+    return value.replace("\\\\", "\\")
+
+
 def repair_profile(profile_dir: pathlib.Path):
     if not profile_dir.is_dir():
         print(f"Error: Profile directory not found: {profile_dir}")
         sys.exit(1)
 
     actual_profile = str(profile_dir.resolve())
+    actual_normalized = normalize_path(actual_profile)
     prefs_file = profile_dir / "prefs.js"
 
     if not prefs_file.is_file():
@@ -46,28 +62,28 @@ def repair_profile(profile_dir: pathlib.Path):
 
     def rewrite_dir_pref(match):
         nonlocal repaired_count
-        prefix, old_path, suffix = match.groups()
+        prefix, stored_path, suffix = match.groups()
+        old_normalized = normalize_path(unescape_pref_path(stored_path))
 
         # If it already points to the exact current profile path, keep it
-        if old_path == actual_profile or old_path.startswith(actual_profile + "/"):
+        if old_normalized == actual_normalized or old_normalized.startswith(actual_normalized + "/"):
             return match.group(0)
 
         # Extract the relative subpath inside Profile (e.g., ImapMail/... or Mail/...)
-        marker_match = re.search(r"/(ImapMail|Mail|calendar-data|storage)(/.*)?$", old_path)
+        marker_match = re.search(r"/(ImapMail|Mail|calendar-data|storage)(/.*)?$", old_normalized)
         if marker_match:
-            subpath = marker_match.group(0)  # includes leading '/'
-            new_path = actual_profile + subpath
+            new_normalized = actual_normalized + marker_match.group(0)
+        elif old_normalized.endswith("/Profile"):
+            # It pointed directly to the root of the old Profile folder
+            new_normalized = actual_normalized
+        else:
+            # Fallback: drop the stale absolute line so Thunderbird uses its sibling '-rel' ([ProfD]) pref
             repaired_count += 1
-            return f"{prefix}{new_path}{suffix}"
+            return ""
 
-        # If it pointed directly to the root of the old Profile folder
-        if old_path.rstrip("/").endswith("/Profile"):
-            repaired_count += 1
-            return f"{prefix}{actual_profile}{suffix}"
-
-        # Fallback: drop the stale absolute line so Thunderbird uses its sibling '-rel' ([ProfD]) pref
+        new_path = new_normalized if os.sep == "/" else new_normalized.replace("/", os.sep)
         repaired_count += 1
-        return ""
+        return f"{prefix}{escape_pref_path(new_path)}{suffix}"
 
     new_text = dir_pref_re.sub(rewrite_dir_pref, text)
 
@@ -96,6 +112,9 @@ def profile_dir_from_args(argv):
     backup_dir = os.environ.get("MAIL_BACKUP_DIR")
     if backup_dir:
         return pathlib.Path(backup_dir) / "Profile"
+    bundled_profile = pathlib.Path(__file__).resolve().parent / "Profile"
+    if bundled_profile.is_dir():
+        return bundled_profile
     print("Usage: python3 repair_paths.py /path/to/ThunderbirdPortable/Profile")
     print("   or: MAIL_BACKUP_DIR=/path/to/ThunderbirdPortable python3 repair_paths.py")
     sys.exit(1)

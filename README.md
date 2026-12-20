@@ -1,13 +1,54 @@
-# Portable Thunderbird for macOS — setup & backup
+# Portable Thunderbird — setup & backup
 
 A self-contained, portable Thunderbird setup on an external drive, with
-double-clickable launchers and incremental backups.
+double-clickable launchers and incremental backups, on macOS and Windows.
 
 ## Requirements
 
-- macOS (`osascript`, `xattr`, `/usr/bin/python3`)
-- Thunderbird installed in `/Applications/Thunderbird.app`
+- macOS (`osascript`, `xattr`, `/usr/bin/python3`) or Windows (PowerShell 5.1+)
+- Thunderbird installed (`/Applications/Thunderbird.app` on macOS,
+  `C:\Program Files\Mozilla Thunderbird` on Windows)
 - An external drive or folder for the bundle, e.g. `/Volumes/MySSD/ThunderbirdPortable`
+
+## Quick start
+
+Pre-set `MAIL_BACKUP_DIR` and `MAIL_BACKUP_SEED` (recommended for hassle-free
+setup), then run one command.
+
+macOS:
+
+```zsh
+export MAIL_BACKUP_DIR="/Volumes/MySSD/ThunderbirdPortable"
+export MAIL_BACKUP_SEED="you@gmail.com,other@hotmail.com,third@yahoo.com"
+
+scripts/full-setup.zsh
+```
+
+Windows:
+
+```powershell
+$env:MAIL_BACKUP_DIR = 'D:\MailBackup\ThunderbirdPortable'
+$env:MAIL_BACKUP_SEED = 'you@gmail.com,other@hotmail.com,third@yahoo.com'
+
+powershell -File scripts\full-setup.ps1
+```
+
+`full-setup` runs the sub-scripts in order: creates the bundle, seeds the
+accounts, builds the backup app and adds the launcher shortcut. Then open
+`Launch Thunderbird` and complete the OAuth sign-in prompts.
+
+## Scripts
+
+- `full-setup.zsh` / `full-setup.ps1` — run the four setup scripts below in order
+- `setup_portable_thunderbird.*` — copy Thunderbird, create `Profile/` with
+  `user.js`, build `Launch Thunderbird` (snapshots, path stripping, duplicate-launch guard)
+- `seed_accounts.py` — write `Profile/prefs.js` from `MAIL_BACKUP_SEED`
+  (`full-setup` skips it when `prefs.js` already exists)
+- `create_backup_app.*` — build `Backup Thunderbird` (folder picker + additive copy)
+- `rsync-mailbox.sh` / `rsync-mailbox.ps1` — backup from the terminal without the folder picker
+- `repair_paths.py` — rewrite absolute paths in `prefs.js` after the drive moved
+  (also copied into the bundle by setup)
+- `add_dock_shortcut.zsh` / `add_shortcut.ps1` — launcher shortcut in the Dock (macOS) or Desktop/Start Menu (Windows)
 
 ## MAIL_BACKUP_DIR
 
@@ -17,6 +58,7 @@ can be left out of every command:
 ```zsh
 export MAIL_BACKUP_DIR="/Volumes/MySSD/ThunderbirdPortable"
 
+scripts/full-setup.zsh
 scripts/setup_portable_thunderbird.zsh
 scripts/seed_accounts.py
 scripts/create_backup_app.zsh
@@ -55,6 +97,31 @@ path or inline JSON with explicit entries:
 ```zsh
 MAIL_BACKUP_SEED=accounts.json scripts/seed_accounts.py
 ```
+
+## Windows
+
+The PowerShell scripts mirror the macOS ones (`MAIL_BACKUP_DIR` and
+`MAIL_BACKUP_SEED` work the same): `full-setup.ps1` runs
+`setup_portable_thunderbird.ps1`, `seed_accounts.py`, `create_backup_app.ps1`
+and `add_shortcut.ps1` in order.
+
+Differences from macOS:
+
+- Thunderbird is copied from `C:\Program Files\Mozilla Thunderbird` into
+  `Thunderbird\`; the launcher is `Launch Thunderbird.cmd` plus `launcher.ps1`
+  instead of an `.app` bundle, with the same snapshots, path stripping and
+  duplicate-instance guard.
+- Backups use `robocopy /E` into `<chosen folder>\<BundleName>_Backup` from
+  `Backup Thunderbird.cmd` / `Backup Thunderbird.lnk`; robocopy runs without
+  `/MIR` or `/PURGE`, so the backup never deletes.
+- `add_shortcut.ps1` creates `Launch Thunderbird.lnk` on the Desktop
+  (`-StartMenu` puts it in the Start Menu programs folder); Windows does not
+  let a script pin to the taskbar.
+- `seed_accounts.py` and `repair_paths.py` are the same Python scripts on both
+  platforms; `repair_paths.py` handles backslash paths and `prefs.js` escaping.
+
+The PowerShell scripts parse-check on PowerShell but have not been executed on
+a Windows machine yet.
 
 ## 1. Create the portable bundle
 
@@ -143,6 +210,15 @@ scripts/repair_paths.py "/Volumes/NewName/ThunderbirdPortable/Profile"
 Rewrites absolute `*.directory` entries in `prefs.js` to the profile's current
 location, backs up `prefs.js` first, and clears `folderCache.json` and
 `panacea.dat`. The launcher strips stale absolute paths on every start.
+
+Setup also copies `repair_paths.py` into the bundle, so the repo is not needed
+on the machine using the drive:
+
+```zsh
+python3 "/Volumes/NewName/ThunderbirdPortable/repair_paths.py"
+```
+
+Run without an argument it uses the `Profile/` folder next to it.
 
 ## Moving between Macs
 
