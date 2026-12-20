@@ -92,11 +92,13 @@ if (-not (Test-Path -LiteralPath $TbExe)) {
 
 New-Item -ItemType Directory -Force -Path $ProfilePath | Out-Null
 
-# Abort if another Thunderbird instance is already running against this profile
+# Bring the running instance to front instead of starting a second one
 $running = Get-CimInstance Win32_Process -Filter "Name = 'thunderbird.exe'" |
-    Where-Object { $_.CommandLine -and $_.CommandLine -like "*$ProfilePath*" }
+    Where-Object { $_.CommandLine -and $_.CommandLine -like "*$ProfilePath*" } |
+    Select-Object -First 1
 if ($running) {
-    Show-Alert 'Thunderbird Already Running' 'This portable profile is already open.'
+    $shell = New-Object -ComObject WScript.Shell
+    [void]$shell.AppActivate([int]$running.ProcessId)
     exit 0
 }
 

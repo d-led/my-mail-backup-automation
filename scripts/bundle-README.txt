@@ -32,7 +32,8 @@ BACKUP REFUSED / "THUNDERBIRD IS STILL OPEN"
   Quit the running Thunderbird first — databases must not be copied mid-write.
 
 "THUNDERBIRD ALREADY RUNNING"
-  Only one instance may use this Profile. Quit it, then open Launch Thunderbird.
+  Only one instance may use this Profile; clicking Launch Thunderbird again brings
+  the running window to the front.
 
 ACCOUNT SETTINGS LOST
   Rolling copies of prefs.js and credentials: Profile_Config_Backups/ (last 5).

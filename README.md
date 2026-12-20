@@ -144,7 +144,7 @@ moving the folder needs no edits. On launch it:
 
 1. snapshots `prefs.js`, `user.js`, `logins.json`, `key4.db`, `cert9.db`, `pkcs11.txt` into `Profile_Config_Backups/`, keeping the last 5
 2. strips stale absolute `*.directory` paths from `prefs.js` so Thunderbird falls back to the relative `[ProfD]` paths
-3. refuses to start a second instance against the same profile
+3. brings the running instance to the front instead of starting a second one
 
 ## 2. Seed accounts
 

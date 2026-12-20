@@ -78,9 +78,9 @@ fi
 
 mkdir -p "$PROFILE_PATH"
 
-# Abort if another Thunderbird instance is already holding the profile lock
-if [[ -e "$PROFILE_PATH/.parentlock" ]] && pgrep -f "$PROFILE_PATH" >/dev/null 2>&1; then
-  osascript -e 'display alert "Thunderbird Already Running" message "This portable profile is already open."'
+# Bring the running instance to front instead of starting a second one
+if pgrep -f "$PROFILE_PATH" >/dev/null 2>&1; then
+  open -a "$BASE_DIR/Thunderbird.app"
   exit 0
 fi
 
