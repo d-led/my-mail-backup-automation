@@ -161,8 +161,10 @@ fi
 /usr/bin/xattr -dr com.apple.quarantine "$APP_DEST" 2>/dev/null || true
 /usr/bin/xattr -dr com.apple.quarantine "$LAUNCHER_APP" 2>/dev/null || true
 
-# Copy the path-repair script into the bundle so it runs without the repo
+# Copy the helper scripts into the bundle so they run without the repo
 cp "$SCRIPT_DIR/repair_paths.py" "$TARGET_DIR/repair_paths.py"
+cp "$SCRIPT_DIR/move_backup.py" "$TARGET_DIR/move_backup.py"
+cp "$SCRIPT_DIR/bundle-README.txt" "$TARGET_DIR/README.txt"
 
 echo ""
 echo "Done! Your self-healing portable setup is ready at:"
@@ -173,3 +175,5 @@ echo "  $TARGET_DIR/Launch Thunderbird.app"
 echo "  $TARGET_DIR/Thunderbird.app"
 echo "  $TARGET_DIR/Profile/"
 echo "  $TARGET_DIR/repair_paths.py"
+echo "  $TARGET_DIR/move_backup.py"
+echo "  $TARGET_DIR/README.txt"

@@ -140,8 +140,10 @@ Start-Process -FilePath $TbExe -ArgumentList '-profile', "`"$ProfilePath`""
 
 Write-TextFile $LauncherCmd "@echo off`r`npowershell -NoProfile -ExecutionPolicy Bypass -File `"%~dp0launcher.ps1`"`r`nexit /b %ERRORLEVEL%`r`n"
 
-# Copy the path-repair script into the bundle so it runs without the repo
+# Copy the helper scripts into the bundle so they run without the repo
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'repair_paths.py') -Destination $TargetDir -Force
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'move_backup.py') -Destination $TargetDir -Force
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'bundle-README.txt') -Destination (Join-Path $TargetDir 'README.txt') -Force
 
 Write-Output ''
 Write-Output 'Done! Your self-healing portable setup is ready at:'
@@ -153,3 +155,5 @@ Write-Output "  $LauncherPs1"
 Write-Output "  $AppDest"
 Write-Output "  $ProfileDir"
 Write-Output "  $(Join-Path $TargetDir 'repair_paths.py')"
+Write-Output "  $(Join-Path $TargetDir 'move_backup.py')"
+Write-Output "  $(Join-Path $TargetDir 'README.txt')"

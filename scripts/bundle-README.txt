@@ -1,0 +1,38 @@
+Portable Thunderbird — what to do when
+
+OPEN MAIL
+  macOS:    double-click Launch Thunderbird.app
+  Windows:  double-click Launch Thunderbird.cmd
+
+FIRST LAUNCH / SIGN-IN PROMPTS
+  Complete the OAuth window for each account. Credentials are stored in this
+  Profile, not in this file.
+
+DRIVE RENAMED, OR INBOX WON'T LOAD
+  Open Launch Thunderbird — stale absolute paths are stripped on every start.
+  Or, from this folder:
+    python3 repair_paths.py
+
+MOVE THE BUNDLE TO ANOTHER DRIVE
+  Quit Thunderbird, then:
+    python3 move_backup.py /Volumes/NewDrive/ThunderbirdPortable
+  Copies this folder, fixes the paths in the copy, updates the shortcut.
+  Then set MAIL_BACKUP_DIR to the new path and remove the old copy yourself.
+
+BACK UP TO ANOTHER DRIVE
+  macOS:    double-click Backup Thunderbird.app
+  Windows:  double-click Backup Thunderbird.lnk
+  Nothing in the backup is deleted: mail removed from the server stays in the
+  backup copy.
+
+BACKUP REFUSED / "THUNDERBIRD IS STILL OPEN"
+  Quit the running Thunderbird first — databases must not be copied mid-write.
+
+"THUNDERBIRD ALREADY RUNNING"
+  Only one instance may use this Profile. Quit it, then open Launch Thunderbird.
+
+ACCOUNT SETTINGS LOST
+  Rolling copies of prefs.js and credentials: Profile_Config_Backups/ (last 5).
+
+REBUILD FROM SCRATCH
+  Repo: scripts/full-setup.zsh (macOS) or scripts/full-setup.ps1 (Windows).

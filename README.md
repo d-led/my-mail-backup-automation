@@ -48,6 +48,9 @@ accounts, builds the backup app and adds the launcher shortcut. Then open
 - `rsync-mailbox.sh` / `rsync-mailbox.ps1` — backup from the terminal without the folder picker
 - `repair_paths.py` — rewrite absolute paths in `prefs.js` after the drive moved
   (also copied into the bundle by setup)
+- `move_backup.py` — copy the bundle to another drive, fix its paths and
+  repoint the launcher shortcut (also copied into the bundle by setup)
+- `bundle-README.txt` — terse "what to do when" guide, copied into the bundle as `README.txt`
 - `add_dock_shortcut.zsh` / `add_shortcut.ps1` — launcher shortcut in the Dock (macOS) or Desktop/Start Menu (Windows)
 
 ## MAIL_BACKUP_DIR
@@ -219,6 +222,20 @@ python3 "/Volumes/NewName/ThunderbirdPortable/repair_paths.py"
 ```
 
 Run without an argument it uses the `Profile/` folder next to it.
+
+## Move to another drive
+
+Quit Thunderbird, then run the move script from inside the current bundle:
+
+```zsh
+python3 "/Volumes/MySSD/ThunderbirdPortable/move_backup.py" "/Volumes/NewDrive/ThunderbirdPortable"
+```
+
+It checks that Thunderbird is closed and that the destination is empty and has
+enough free space, copies the bundle (the source is left untouched), repairs
+the paths in the copied `prefs.js`, and repoints the `~/Applications` link and
+the Dock entry at the new location. Then set `MAIL_BACKUP_DIR` to the new path,
+open `Launch Thunderbird`, and delete the old bundle when satisfied.
 
 ## Moving between Macs
 
