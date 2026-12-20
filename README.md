@@ -46,6 +46,7 @@ accounts, builds the backup app and adds the launcher shortcut. Then open
   (`full-setup` skips it when `prefs.js` already exists)
 - `create_backup_app.*` — build `Backup Thunderbird` (folder picker + additive copy)
 - `rsync-mailbox.sh` / `rsync-mailbox.ps1` — backup from the terminal without the folder picker
+  (also copied into the bundle by setup; there the source defaults to the bundle)
 - `repair_paths.py` — rewrite absolute paths in `prefs.js` after the drive moved
   (also copied into the bundle by setup)
 - `move_backup.py` — copy the bundle to another drive, fix its paths and

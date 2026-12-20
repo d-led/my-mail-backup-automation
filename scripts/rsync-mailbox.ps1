@@ -12,6 +12,7 @@ $ScriptName = $MyInvocation.MyCommand.Name
 function Show-Usage {
     Write-Output "Usage: $ScriptName <path to ThunderbirdPortable> <path to BackupDestination>"
     Write-Output "   or: MAIL_BACKUP_DIR=<path to ThunderbirdPortable> $ScriptName <path to BackupDestination>"
+    Write-Output "   or, from inside the bundle: $ScriptName <path to BackupDestination>"
     Write-Output "Example: $ScriptName 'D:\MailBackup\ThunderbirdPortable' 'E:\MailBackup\ThunderbirdPortable_Backup'"
 }
 
@@ -20,6 +21,9 @@ if ($Second) {
     $DestMirror = $Second
 } elseif ($First -and $env:MAIL_BACKUP_DIR) {
     $SourceBundle = $env:MAIL_BACKUP_DIR
+    $DestMirror = $First
+} elseif ($First -and (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'Profile'))) {
+    $SourceBundle = $PSScriptRoot
     $DestMirror = $First
 } else {
     Show-Usage

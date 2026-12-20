@@ -143,6 +143,7 @@ Write-TextFile $LauncherCmd "@echo off`r`npowershell -NoProfile -ExecutionPolicy
 # Copy the helper scripts into the bundle so they run without the repo
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'repair_paths.py') -Destination $TargetDir -Force
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'move_backup.py') -Destination $TargetDir -Force
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'rsync-mailbox.ps1') -Destination $TargetDir -Force
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'bundle-README.txt') -Destination (Join-Path $TargetDir 'README.txt') -Force
 
 Write-Output ''
@@ -156,4 +157,5 @@ Write-Output "  $AppDest"
 Write-Output "  $ProfileDir"
 Write-Output "  $(Join-Path $TargetDir 'repair_paths.py')"
 Write-Output "  $(Join-Path $TargetDir 'move_backup.py')"
+Write-Output "  $(Join-Path $TargetDir 'rsync-mailbox.ps1')"
 Write-Output "  $(Join-Path $TargetDir 'README.txt')"

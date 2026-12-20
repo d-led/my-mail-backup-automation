@@ -164,6 +164,8 @@ fi
 # Copy the helper scripts into the bundle so they run without the repo
 cp "$SCRIPT_DIR/repair_paths.py" "$TARGET_DIR/repair_paths.py"
 cp "$SCRIPT_DIR/move_backup.py" "$TARGET_DIR/move_backup.py"
+cp "$SCRIPT_DIR/rsync-mailbox.sh" "$TARGET_DIR/rsync-mailbox.sh"
+chmod +x "$TARGET_DIR/rsync-mailbox.sh"
 cp "$SCRIPT_DIR/bundle-README.txt" "$TARGET_DIR/README.txt"
 
 echo ""
@@ -176,4 +178,5 @@ echo "  $TARGET_DIR/Thunderbird.app"
 echo "  $TARGET_DIR/Profile/"
 echo "  $TARGET_DIR/repair_paths.py"
 echo "  $TARGET_DIR/move_backup.py"
+echo "  $TARGET_DIR/rsync-mailbox.sh"
 echo "  $TARGET_DIR/README.txt"

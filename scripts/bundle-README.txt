@@ -22,6 +22,9 @@ MOVE THE BUNDLE TO ANOTHER DRIVE
 BACK UP TO ANOTHER DRIVE
   macOS:    double-click Backup Thunderbird.app
   Windows:  double-click Backup Thunderbird.lnk
+  Or from a terminal, using this folder as the source:
+    macOS:    ./rsync-mailbox.sh /Volumes/BackupDrive/ThunderbirdPortable_Backup
+    Windows:  powershell -File rsync-mailbox.ps1 E:\Backup\ThunderbirdPortable_Backup
   Nothing in the backup is deleted: mail removed from the server stays in the
   backup copy.
 

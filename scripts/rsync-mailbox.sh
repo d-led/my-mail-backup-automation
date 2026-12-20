@@ -2,10 +2,12 @@
 set -euo pipefail
 
 PROG="$0"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 
 usage() {
   echo "Usage: $PROG /path/to/ThunderbirdPortable /path/to/BackupDestination"
   echo "   or: MAIL_BACKUP_DIR=/path/to/ThunderbirdPortable $PROG /path/to/BackupDestination"
+  echo "   or, from inside the bundle: $PROG /path/to/BackupDestination"
   echo "Example: $PROG /Volumes/MySSD/ThunderbirdPortable /Volumes/BackupDrive/ThunderbirdPortable_Backup"
 }
 
@@ -15,11 +17,14 @@ if [[ $# -eq 0 ]]; then
 fi
 
 if [[ $# -eq 1 ]]; then
-  if [[ -z "${MAIL_BACKUP_DIR:-}" ]]; then
+  if [[ -n "${MAIL_BACKUP_DIR:-}" ]]; then
+    set -- "$MAIL_BACKUP_DIR" "$1"
+  elif [[ -d "$SCRIPT_DIR/Profile" ]]; then
+    set -- "$SCRIPT_DIR" "$1"
+  else
     usage
     exit 1
   fi
-  set -- "$MAIL_BACKUP_DIR" "$1"
 fi
 
 SOURCE_BUNDLE="$(cd "$1" && pwd)"
