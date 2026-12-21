@@ -165,7 +165,8 @@ Edit the `ACCOUNTS` list at the top of `scripts/seed_accounts.py`, or point
 scripts/seed_accounts.py "/Volumes/MySSD/ThunderbirdPortable/Profile"
 ```
 
-Writes `Profile/prefs.js` with IMAP (OAuth2, Maildir, full offline sync),
+Writes `Profile/prefs.js` with IMAP (OAuth2, Maildir, full offline sync, a
+5-minute check interval),
 SMTP, identities and Sent/Drafts/Archive mappings for Gmail, Hotmail/Outlook
 and Yahoo. It overwrites `prefs.js`, so run it before the first launch, then
 open `Launch Thunderbird.app` and complete the OAuth sign-in prompts.
@@ -217,6 +218,20 @@ Run from inside the bundle, the source defaults to the bundle:
 ```zsh
 /Volumes/MySSD/ThunderbirdPortable/rsync-mailbox.sh "/Volumes/BackupDrive/ThunderbirdPortable_Backup"
 ```
+
+## Launcher permission (macOS)
+
+When `Launch Thunderbird.app` is started from the Dock or Finder, macOS runs it
+as a background app. Its executable is `/bin/zsh`, a platform binary, so macOS
+**denies** access to the removable volume instead of asking — the launcher exits
+immediately and Thunderbird does not open.
+
+Grant Full Disk Access once:
+
+System Settings → Privacy & Security → Full Disk Access → **+** → `/bin/zsh`
+(⌘⇧G to type the path), then enable it. Dock and Finder launches then open the
+portable profile; starting from Terminal works without this because Terminal
+holds the permission.
 
 ## Repair paths after moving the drive
 

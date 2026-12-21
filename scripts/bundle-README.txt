@@ -8,6 +8,11 @@ FIRST LAUNCH / SIGN-IN PROMPTS
   Complete the OAuth window for each account. Credentials are stored in this
   Profile, not in this file.
 
+DOCK / FINDER LAUNCH DOES NOTHING (MACOS)
+  macOS denies a script launcher access to the drive instead of prompting.
+  System Settings -> Privacy & Security -> Full Disk Access -> add /bin/zsh.
+  Starting the launcher from Terminal works without this.
+
 DRIVE RENAMED, OR INBOX WON'T LOAD
   Open Launch Thunderbird — stale absolute paths are stripped on every start.
   Or, from this folder:

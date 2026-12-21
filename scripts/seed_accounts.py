@@ -30,6 +30,9 @@ ACCOUNTS = [
     {"email": "you1@yahoo.com",      "name": "Yahoo Main",     "provider": "yahoo"},
 ]
 
+# How often Thunderbird checks the servers for new mail (minutes; default is 10)
+CHECK_INTERVAL_MINUTES = 5
+
 # Provider server templates (IMAP + SMTP with OAuth2 = authMethod 10)
 PROVIDERS = {
     "gmail": {
@@ -200,6 +203,7 @@ def build_prefs(profile_dir: pathlib.Path, accounts):
             f'user_pref("mail.server.{srv_id}.storeContractID", "@mozilla.org/msgstore/maildirstore;1");',
             f'user_pref("mail.server.{srv_id}.offline_download", true);',
             f'user_pref("mail.server.{srv_id}.autosync_offline_stores", true);',
+            f'user_pref("mail.server.{srv_id}.check_time", {CHECK_INTERVAL_MINUTES});',
             f'user_pref("mail.server.{srv_id}.max_cached_connections", 3);',
             f'user_pref("mail.server.{srv_id}.delete_model", {p["delete_model"]});',
             f'user_pref("mail.server.{srv_id}.trash_folder_name", "{p["trash_folder"]}");',
