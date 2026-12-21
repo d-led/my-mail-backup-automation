@@ -51,13 +51,22 @@ user_pref("mail.shell.checkDefaultClient", false);
 EOF
 fi
 
-# 3. Build the native macOS .app launcher with path sanitizer & config backup
+# 3. Build the launcher as an AppleScript applet: macOS TCC blocks a zsh script
+# app from removable volumes, but lets an applet request that permission
+# (scoped to the app, unlike granting Full Disk Access to /bin/zsh)
+# Built and signed on the local disk (signing fails on exFAT), then copied.
 echo "Creating relative-path launcher with auto-healing: $LAUNCHER_APP"
 rm -rf "$LAUNCHER_APP"
-mkdir -p "$LAUNCHER_APP/Contents/MacOS"
-mkdir -p "$LAUNCHER_APP/Contents/Resources"
+WORK_DIR="$(mktemp -d)"
+WORK_APP="$WORK_DIR/Launch Thunderbird.app"
+trap 'rm -rf "$WORK_DIR"' EXIT
+osacompile -o "$WORK_APP" \
+  -e 'set appPath to POSIX path of (path to me)' \
+  -e 'with timeout of 86400 seconds' \
+  -e '  do shell script "/bin/zsh " & quoted form of (appPath & "Contents/Resources/launcher.sh")' \
+  -e 'end timeout'
 
-cat << 'EOF' > "$LAUNCHER_APP/Contents/MacOS/launcher"
+cat << 'EOF' > "$WORK_APP/Contents/Resources/launcher.sh"
 #!/bin/zsh
 set -euo pipefail
 
@@ -125,34 +134,22 @@ fi
 nohup "$TB_BIN" -profile "$PROFILE_PATH" >/dev/null 2>&1 &
 EOF
 
-chmod +x "$LAUNCHER_APP/Contents/MacOS/launcher"
+chmod +x "$WORK_APP/Contents/Resources/launcher.sh"
 
-# Create Info.plist so macOS treats it as a valid double-clickable application
-cat << 'EOF' > "$LAUNCHER_APP/Contents/Info.plist"
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://apple.com">
-<plist version="1.0">
-<dict>
-  <key>CFBundleExecutable</key>
-  <string>launcher</string>
-  <key>CFBundleIdentifier</key>
-  <string>org.portable.thunderbird.launcher</string>
-  <key>CFBundleName</key>
-  <string>Launch Thunderbird</string>
-  <key>CFBundleIconFile</key>
-  <string>thunderbird</string>
-  <key>CFBundlePackageType</key>
-  <string>APPL</string>
-  <key>LSUIElement</key>
-  <true/>
-</dict>
-</plist>
-EOF
-
-# Copy Thunderbird's icon into the launcher if available
+PLIST="$WORK_APP/Contents/Info.plist"
+/usr/libexec/PlistBuddy -c "Add :CFBundleIdentifier string org.portable.thunderbird.launcher" "$PLIST" 2>/dev/null || /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier org.portable.thunderbird.launcher" "$PLIST"
+/usr/libexec/PlistBuddy -c "Add :CFBundleName string Launch Thunderbird" "$PLIST" 2>/dev/null || /usr/libexec/PlistBuddy -c "Set :CFBundleName Launch Thunderbird" "$PLIST"
+/usr/libexec/PlistBuddy -c "Add :LSUIElement bool true" "$PLIST" 2>/dev/null || /usr/libexec/PlistBuddy -c "Set :LSUIElement true" "$PLIST"
 if [[ -f "$APP_DEST/Contents/Resources/thunderbird.icns" ]]; then
-  cp "$APP_DEST/Contents/Resources/thunderbird.icns" "$LAUNCHER_APP/Contents/Resources/thunderbird.icns"
+  cp "$APP_DEST/Contents/Resources/thunderbird.icns" "$WORK_APP/Contents/Resources/thunderbird.icns"
+  /usr/libexec/PlistBuddy -c "Delete :CFBundleIconName" "$PLIST" 2>/dev/null || true
+  /usr/libexec/PlistBuddy -c "Add :CFBundleIconFile string thunderbird" "$PLIST" 2>/dev/null || /usr/libexec/PlistBuddy -c "Set :CFBundleIconFile thunderbird" "$PLIST"
 fi
+codesign --force --deep -s - "$WORK_APP" >/dev/null 2>&1 || true
+
+rm -rf "$LAUNCHER_APP"
+cp -R -X "$WORK_APP" "$LAUNCHER_APP"
+rm -rf "$WORK_DIR"
 
 # Strip quarantine attributes from the copied app and the generated launcher
 /usr/bin/xattr -dr com.apple.quarantine "$APP_DEST" 2>/dev/null || true

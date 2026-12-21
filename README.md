@@ -221,17 +221,16 @@ Run from inside the bundle, the source defaults to the bundle:
 
 ## Launcher permission (macOS)
 
-When `Launch Thunderbird.app` is started from the Dock or Finder, macOS runs it
-as a background app. Its executable is `/bin/zsh`, a platform binary, so macOS
-**denies** access to the removable volume instead of asking — the launcher exits
-immediately and Thunderbird does not open.
+`Launch Thunderbird.app` and `Backup Thunderbird.app` are AppleScript applets.
+The first time each is started from the Dock or Finder, macOS asks:
 
-Grant Full Disk Access once:
+> "Launch Thunderbird" would like to access files on a removable volume. → **Allow**
 
-System Settings → Privacy & Security → Full Disk Access → **+** → `/bin/zsh`
-(⌘⇧G to type the path), then enable it. Dock and Finder launches then open the
-portable profile; starting from Terminal works without this because Terminal
-holds the permission.
+That grants access to the app only. Do **not** grant Full Disk Access to
+`/bin/zsh` — a zsh script app is auto-denied on removable volumes, which is why
+the launchers are applets. If a launch does nothing and no prompt appears,
+check System Settings → Privacy & Security → Files and Folders for the app (or
+remove its entry there and launch again to get the prompt back).
 
 ## Repair paths after moving the drive
 

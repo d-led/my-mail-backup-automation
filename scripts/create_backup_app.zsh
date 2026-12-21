@@ -24,11 +24,17 @@ fi
 
 echo "Building double-clickable backup app in: $BACKUP_APP"
 rm -rf "$BACKUP_APP"
-mkdir -p "$BACKUP_APP/Contents/MacOS"
-mkdir -p "$BACKUP_APP/Contents/Resources"
+WORK_DIR="$(mktemp -d)"
+WORK_APP="$WORK_DIR/Backup Thunderbird.app"
+trap 'rm -rf "$WORK_DIR"' EXIT
+osacompile -o "$WORK_APP" \
+  -e 'set appPath to POSIX path of (path to me)' \
+  -e 'with timeout of 86400 seconds' \
+  -e '  do shell script "/bin/zsh " & quoted form of (appPath & "Contents/Resources/backup_runner.sh")' \
+  -e 'end timeout'
 
-# Write the relative-path backup script inside the .app bundle
-cat << 'EOF' > "$BACKUP_APP/Contents/MacOS/backup_runner"
+# Write the relative-path backup script; the AppleScript applet below runs it
+cat << 'EOF' > "$WORK_APP/Contents/Resources/backup_runner.sh"
 #!/bin/zsh
 set -euo pipefail
 
@@ -102,34 +108,22 @@ fi
 osascript -e "display alert \"Backup Complete\" message \"Full runnable clone saved to:\n$DEST_MIRROR\""
 EOF
 
-chmod +x "$BACKUP_APP/Contents/MacOS/backup_runner"
+chmod +x "$WORK_APP/Contents/Resources/backup_runner.sh"
 
-# Create Info.plist
-cat << 'EOF' > "$BACKUP_APP/Contents/Info.plist"
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://apple.com">
-<plist version="1.0">
-<dict>
-  <key>CFBundleExecutable</key>
-  <string>backup_runner</string>
-  <key>CFBundleIdentifier</key>
-  <string>org.portable.thunderbird.backup</string>
-  <key>CFBundleName</key>
-  <string>Backup Thunderbird</string>
-  <key>CFBundleIconFile</key>
-  <string>thunderbird</string>
-  <key>CFBundlePackageType</key>
-  <string>APPL</string>
-  <key>LSUIElement</key>
-  <true/>
-</dict>
-</plist>
-EOF
-
-# Reuse Thunderbird's icon if available
+PLIST="$WORK_APP/Contents/Info.plist"
+/usr/libexec/PlistBuddy -c "Add :CFBundleIdentifier string org.portable.thunderbird.backup" "$PLIST" 2>/dev/null || /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier org.portable.thunderbird.backup" "$PLIST"
+/usr/libexec/PlistBuddy -c "Add :CFBundleName string Backup Thunderbird" "$PLIST" 2>/dev/null || /usr/libexec/PlistBuddy -c "Set :CFBundleName Backup Thunderbird" "$PLIST"
+/usr/libexec/PlistBuddy -c "Add :LSUIElement bool true" "$PLIST" 2>/dev/null || /usr/libexec/PlistBuddy -c "Set :LSUIElement true" "$PLIST"
 if [[ -f "$TB_APP/Contents/Resources/thunderbird.icns" ]]; then
-  cp "$TB_APP/Contents/Resources/thunderbird.icns" "$BACKUP_APP/Contents/Resources/thunderbird.icns"
+  cp "$TB_APP/Contents/Resources/thunderbird.icns" "$WORK_APP/Contents/Resources/thunderbird.icns"
+  /usr/libexec/PlistBuddy -c "Delete :CFBundleIconName" "$PLIST" 2>/dev/null || true
+  /usr/libexec/PlistBuddy -c "Add :CFBundleIconFile string thunderbird" "$PLIST" 2>/dev/null || /usr/libexec/PlistBuddy -c "Set :CFBundleIconFile thunderbird" "$PLIST"
 fi
+codesign --force --deep -s - "$WORK_APP" >/dev/null 2>&1 || true
+
+rm -rf "$BACKUP_APP"
+cp -R -X "$WORK_APP" "$BACKUP_APP"
+rm -rf "$WORK_DIR"
 
 /usr/bin/xattr -dr com.apple.quarantine "$BACKUP_APP" 2>/dev/null || true
 
